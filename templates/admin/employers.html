@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Manage Employers – Admin – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <h2 style="margin:0;">Registered Employers &amp; Verification</h2>
+      <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+        <a href="{{ url_for('admin.employers') }}" class="btn btn-sm btn-outline">All</a>
+        <a href="{{ url_for('admin.employers', verification='pending') }}" class="btn btn-sm btn-outline">Pending</a>
+        <a href="{{ url_for('admin.employers', verification='verified') }}" class="btn btn-sm btn-outline">Verified</a>
+        <a href="{{ url_for('admin.employers', verification='unverified') }}" class="btn btn-sm btn-outline">Unverified</a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Company &amp; Contact</th>
+            <th>Location</th>
+            <th>Verification Document Note</th>
+            <th>Status</th>
+            <th>Moderation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for emp in employers %}
+            <tr>
+              <td>#{{ emp.id }}</td>
+              <td><strong>{{ emp.company_name }}</strong><br/><small>{{ emp.name }} · {{ emp.phone }}</small></td>
+              <td>{{ emp.location }} ({{ emp.pincode }})</td>
+              <td>{{ emp.verification_doc_note or '—' }}</td>
+              <td>
+                {% if emp.verification_status == 'verified' %}
+                  <span class="badge badge-green">Verified</span>
+                {% elif emp.verification_status == 'pending' %}
+                  <span class="badge badge-amber">Pending</span>
+                {% elif emp.verification_status == 'rejected' %}
+                  <span class="badge badge-red">Rejected</span>
+                {% else %}
+                  <span class="badge badge-slate">Unverified</span>
+                {% endif %}
+              </td>
+              <td>
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                  <form method="post" action="{{ url_for('admin.verify_employer', employer_id=emp.id) }}">
+                    <input type="hidden" name="decision" value="verified" />
+                    <button type="submit" class="btn btn-sm btn-accent">Approve</button>
+                  </form>
+                  <form method="post" action="{{ url_for('admin.verify_employer', employer_id=emp.id) }}">
+                    <input type="hidden" name="decision" value="rejected" />
+                    <button type="submit" class="btn btn-sm btn-danger-outline">Reject</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6">No employers found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

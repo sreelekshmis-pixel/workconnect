@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Manage Workers – Admin – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <h2 style="margin:0;">Registered Workers ({{ workers|length }})</h2>
+      <form method="get" style="display:flex; gap:0.5rem;">
+        <input type="text" name="q" class="form-control" placeholder="Search name, skill, phone..." value="{{ q }}" />
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name &amp; Phone</th>
+            <th>Skills &amp; Exp</th>
+            <th>Location</th>
+            <th>Expected Wage</th>
+            <th>Availability</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in workers %}
+            <tr>
+              <td>#{{ w.id }}</td>
+              <td><strong>{{ w.name }}</strong><br/><small>{{ w.phone }}</small></td>
+              <td>{{ w.skills }}<br/><small>{{ w.experience_years }} yrs</small></td>
+              <td>{{ w.location }} ({{ w.pincode }})</td>
+              <td>₹{{ w.daily_wage_expectation }}/day</td>
+              <td>{{ w.availability }}</td>
+              <td>
+                {% if w.is_active %}<span class="badge badge-green">Active</span>{% else %}<span class="badge badge-red">Suspended</span>{% endif %}
+              </td>
+              <td>
+                <form method="post" action="{{ url_for('admin.toggle_worker', worker_id=w.id) }}">
+                  <button type="submit" class="btn btn-sm btn-outline">
+                    {% if w.is_active %}Deactivate{% else %}Activate{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="8">No workers found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

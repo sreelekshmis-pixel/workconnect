@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Employer Profile &amp; Verification – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "employer/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container" style="max-width:820px;">
+    <div class="card">
+      <h2 style="margin-top:0;">Company Profile &amp; Verification</h2>
+      <form method="post">
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label">Contact Person Name *</label>
+            <input type="text" name="name" class="form-control" required value="{{ employer.name }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Company / Contractor Name *</label>
+            <input type="text" name="company_name" class="form-control" required value="{{ employer.company_name }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Business Type</label>
+            <input type="text" name="business_type" class="form-control" value="{{ employer.business_type }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ employer.email or '' }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quick Area Select</label>
+            <select id="localityPreset" class="form-select">
+              <option value="">Choose locality...</option>
+              {% for loc in localities %}
+                <option value="{{ loc.locality }}" data-city="{{ loc.city }}" data-pincode="{{ loc.pincode }}" {% if employer.locality == loc.locality %}selected{% endif %}>
+                  {{ loc.locality }} ({{ loc.city }} - {{ loc.pincode }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Locality *</label>
+            <input type="text" name="locality" class="form-control" required value="{{ employer.locality }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">City *</label>
+            <input type="text" name="city" class="form-control" required value="{{ employer.city }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">PIN Code</label>
+            <input type="text" name="pincode" class="form-control" value="{{ employer.pincode or '' }}" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Company / Contractor Details</label>
+          <textarea name="company_details" class="form-control">{{ employer.company_details or '' }}</textarea>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:1.25rem 0;" />
+        <h3>Employer Verification</h3>
+        <p style="color:var(--text-muted); margin-top:0;">
+          Current Status:
+          {% if employer.verification_status == 'verified' %}
+            <span class="badge badge-green">✓ Verified Employer</span>
+          {% elif employer.verification_status == 'pending' %}
+            <span class="badge badge-amber">Pending Admin Review</span>
+          {% elif employer.verification_status == 'rejected' %}
+            <span class="badge badge-red">Verification Rejected</span>
+          {% else %}
+            <span class="badge badge-slate">Unverified</span>
+          {% endif %}
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">Registration / ID Reference (GSTIN, MSME Udyam, Labour License, or Aadhaar Note)</label>
+          <input type="text" name="verification_doc_note" class="form-control" value="{{ employer.verification_doc_note or '' }}" placeholder="e.g. GSTIN 29ABCDE1234F1Z5 or Shop Act License #" />
+        </div>
+
+        {% if employer.verification_status != 'verified' %}
+          <label class="skill-check-item" style="margin-bottom:1rem;">
+            <input type="checkbox" name="request_verification" value="1" {% if employer.verification_status == 'pending' %}checked{% endif %} />
+            <span>Submit / Update verification request for Admin approval</span>
+          </label>
+        {% endif %}
+
+        <button type="submit" class="btn btn-accent btn-lg">Save Profile</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

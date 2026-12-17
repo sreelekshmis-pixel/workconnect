@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Saved Jobs – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "worker/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <h2>Saved Favourite Jobs</h2>
+    <div class="grid grid-2">
+      {% for job in jobs %}
+        <div class="card job-card">
+          <div>
+            <div class="job-card-header">
+              <div>
+                <h3 class="job-title"><a href="{{ url_for('public.job_detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+                <div style="font-size:0.9rem; color:var(--text-muted);">{{ job.company_name or job.employer_name }} · {{ job.location }}</div>
+              </div>
+              <span class="match-badge match-{{ job.match.badge_class }}">{{ job.match.score }}% Match</span>
+            </div>
+            <div class="job-meta" style="margin-top:0.6rem;">
+              <span>🛠 {{ job.required_skills }}</span>
+              <span>📅 {{ job.job_date }}</span>
+              <span>₹{{ job.daily_wage }}/day</span>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:0.8rem;">
+            <form method="post" action="{{ url_for('worker.toggle_favourite', job_id=job.id) }}">
+              <button type="submit" class="btn btn-sm btn-danger-outline">Remove</button>
+            </form>
+            {% if job.application_status %}
+              <span class="badge badge-blue">Applied ({{ job.application_status }})</span>
+            {% else %}
+              <form method="post" action="{{ url_for('worker.apply_job', job_id=job.id) }}">
+                <button type="submit" class="btn btn-sm btn-primary">{{ t('apply_now') }}</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <div class="card">
+          <p>No saved jobs yet. Browse jobs and click "Save Job" to bookmark interesting listings.</p>
+          <a href="{{ url_for('worker.jobs') }}" class="btn btn-primary">Browse Jobs</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

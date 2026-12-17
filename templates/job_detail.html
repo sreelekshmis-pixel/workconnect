@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <p><a href="{{ url_for('public.browse_jobs') }}">← Back to Job Listings</a></p>
+
+    <div class="grid grid-3" style="align-items:start;">
+      <div class="card" style="grid-column: span 2;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+          <div>
+            <span class="badge badge-blue">{{ skill_label(job.category) }}</span>
+            <h1 style="margin:0.45rem 0 0.25rem; font-size:1.85rem;">{{ job.title }}</h1>
+            <p style="margin:0; color:var(--text-muted);">
+              Posted by <strong>{{ job.company_name or job.employer_name }}</strong>
+              {% if job.verification_status == 'verified' %}
+                <span class="badge badge-green">✓ {{ t('verified_employer') }}</span>
+              {% elif job.verification_status == 'pending' %}
+                <span class="badge badge-amber">{{ t('pending_employer') }}</span>
+              {% else %}
+                <span class="badge badge-slate">{{ t('unverified_employer') }}</span>
+              {% endif %}
+            </p>
+          </div>
+          <div style="text-align:right;">
+            <div class="wage-tag" style="font-size:1.6rem;">₹{{ job.daily_wage }}{{ t('per_day') }}</div>
+            {% if match %}
+              <div style="margin-top:0.35rem;">
+                <span class="match-badge match-{{ match.badge_class }}">{{ match.score }}% Match</span>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if match %}
+          <div class="disclaimer-box" style="margin-top:1rem;">
+            <strong>Suitability Breakdown ({{ match.score }}%):</strong>
+            Skills: {{ match.breakdown.skills }}/45 · Location: {{ match.breakdown.location }}/30 · Availability: {{ match.breakdown.availability }}/15 · Experience &amp; Wage: {{ match.breakdown.experience_wage }}/10.
+            {% if match.distance_km is not none %}<strong>({{ match.distance_km }} km from your location)</strong>{% endif %}
+            <br/><small>{{ t('match_disclaimer') }}</small>
+          </div>
+        {% endif %}
+
+        <h3 style="margin-top:1.35rem;">Job Details</h3>
+        <p>{{ job.description }}</p>
+
+        <div class="grid grid-2" style="background:#f8fafc; padding:1rem; border-radius:12px; border:1px solid var(--border); margin:1rem 0;">
+          <div><strong>Location:</strong> {{ job.location }}{% if job.pincode %} – {{ job.pincode }}{% endif %}</div>
+          <div><strong>Required Skills:</strong> {{ job.required_skills }}</div>
+          <div><strong>Working Hours:</strong> {{ job.working_hours }}</div>
+          <div><strong>Start Date &amp; Duration:</strong> {{ job.job_date }} ({{ job.duration_days }} day{{ 's' if job.duration_days != 1 else '' }})</div>
+          <div><strong>Workers Needed:</strong> {{ job.workers_required }}</div>
+          <div><strong>Minimum Experience:</strong> {{ job.min_experience_years }} year(s)</div>
+        </div>
+
+        {% if current_role == 'worker' %}
+          {% if existing_app %}
+            <div class="alert alert-info">
+              <span>You applied for this job. Current status: <strong>{{ existing_app.status }}</strong></span>
+              <a href="{{ url_for('worker.applications') }}" class="btn btn-sm btn-outline">Track Application</a>
+            </div>
+          {% elif job.status == 'active' %}
+            <form method="post" action="{{ url_for('worker.apply_job', job_id=job.id) }}" style="margin-top:1rem;">
+              <div class="form-group">
+                <label class="form-label">Short Note to Employer (Optional)</label>
+                <textarea name="cover_note" class="form-control" placeholder="Mention your relevant experience or when you can reach the site..."></textarea>
+              </div>
+              <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-lg btn-primary">{{ t('apply_now') }}</button>
+              </div>
+            </form>
+          {% else %}
+            <div class="alert alert-warning">This job listing is currently marked as {{ job.status }}.</div>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('worker.toggle_favourite', job_id=job.id) }}" style="margin-top:0.75rem;">
+            <button type="submit" class="btn btn-outline">
+              {% if is_favourite %}★ Remove from Favourites{% else %}☆ {{ t('save_favourite') }}{% endif %}
+            </button>
+          </form>
+        {% elif not current_user %}
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1.2rem;">
+            <a href="{{ url_for('auth.worker_login', next=request.path) }}" class="btn btn-lg btn-primary">Login as Worker to Apply</a>
+            <a href="{{ url_for('auth.worker_register') }}" class="btn btn-lg btn-outline">Create Worker Account</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:1.25rem;">
+          <h3 style="margin-top:0;">About the Employer</h3>
+          <p style="margin:0.25rem 0;"><strong>{{ job.company_name or job.employer_name }}</strong></p>
+          <p style="margin:0.25rem 0; color:var(--text-muted); font-size:0.9rem;">{{ job.business_type }} · {{ job.employer_location }}</p>
+          {% if job.company_details %}
+            <p style="font-size:0.92rem; color:var(--text-muted);">{{ job.company_details }}</p>
+          {% endif %}
+          {% if avg_rating %}
+            <p style="font-weight:700; color:#b45309;">★ {{ avg_rating }} / 5 ({{ reviews_count }} review{{ 's' if reviews_count != 1 else '' }})</p>
+          {% else %}
+            <p style="font-size:0.88rem; color:var(--text-muted);">No worker reviews yet.</p>
+          {% endif %}
+          <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;" />
+          <a href="{{ url_for('public.report_issue', target_type='job', target_id=job.id) }}" class="btn btn-sm btn-danger-outline" style="width:100%;">
+            ⚑ Report Suspicious Job or Wage Issue
+          </a>
+        </div>
+
+        <div class="card">
+          <h4 style="margin-top:0;">Worker Reviews for Employer</h4>
+          {% for rev in emp_reviews %}
+            <div style="border-bottom:1px solid var(--border); padding:0.6rem 0;">
+              <div style="color:#f59e0b; font-weight:700;">★ {{ rev.rating }}/5 · {{ rev.reviewer_name }}</div>
+              <div style="font-size:0.9rem;">{{ rev.comment }}</div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">{{ rev.job_title }}</div>
+            </div>
+          {% else %}
+            <p style="font-size:0.9rem; color:var(--text-muted); margin:0;">No reviews posted yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

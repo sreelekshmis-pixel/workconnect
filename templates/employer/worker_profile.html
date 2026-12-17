@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ worker.name }} – Worker Profile – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "employer/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <p><a href="{{ url_for('employer.search_workers') }}">← Back to Worker Search</a></p>
+
+    <div class="grid grid-3" style="align-items:start;">
+      <div style="grid-column: span 2;">
+        <div class="card" style="margin-bottom:1.25rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+            <div>
+              <span class="badge badge-blue">Digital Worker Profile</span>
+              <h2 style="margin:0.45rem 0 0.25rem;">{{ worker.name }}</h2>
+              <p style="margin:0; color:var(--text-muted);">📍 {{ worker.location }}{% if worker.pincode %} ({{ worker.pincode }}){% endif %} · 📞 {{ worker.phone }}</p>
+            </div>
+            <span class="badge badge-green">Available: {{ worker.availability }}</span>
+          </div>
+
+          <div class="grid grid-3" style="margin:1rem 0; background:#f8fafc; padding:1rem; border-radius:10px; border:1px solid var(--border);">
+            <div><small>Skills</small><br/><strong>{{ worker.skills }}</strong></div>
+            <div><small>Experience</small><br/><strong>{{ worker.experience_years }} Year(s)</strong></div>
+            <div><small>Expected Daily Wage</small><br/><strong>₹{{ worker.daily_wage_expectation }}/day</strong></div>
+          </div>
+
+          {% if worker.experience_summary %}<p><strong>Experience Details:</strong> {{ worker.experience_summary }}</p>{% endif %}
+          {% if worker.bio %}<p><strong>Bio:</strong> {{ worker.bio }}</p>{% endif %}
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Completed Work History</h3>
+            {% for cj in completed_jobs %}
+              <div style="border-bottom:1px solid var(--border); padding:0.55rem 0;">
+                <strong>{{ cj.title }}</strong><br/>
+                <small style="color:var(--text-muted);">{{ cj.company_name }} · {{ cj.location }} · {{ cj.job_date }}</small>
+              </div>
+            {% else %}
+              <p style="color:var(--text-muted);">No completed jobs logged on platform yet.</p>
+            {% endfor %}
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">Employer Reviews</h3>
+            {% for rev in reviews %}
+              <div style="border-bottom:1px solid var(--border); padding:0.55rem 0;">
+                <div style="color:#f59e0b; font-weight:700;">★ {{ rev.rating }}/5 · {{ rev.company_name }}</div>
+                <p style="margin:0.2rem 0;">{{ rev.comment }}</p>
+                <small style="color:var(--text-muted);">{{ rev.job_title }}</small>
+              </div>
+            {% else %}
+              <p style="color:var(--text-muted);">No reviews yet.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Contact {{ worker.name }}</h3>
+        <div style="display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap;">
+          <a href="tel:{{ worker.phone }}" class="btn btn-sm btn-outline">📞 Call {{ worker.phone }}</a>
+        </div>
+        <form method="post" action="{{ url_for('employer.contact_worker', worker_id=worker.id) }}">
+          <div class="form-group">
+            <label class="form-label">Related Job (Optional)</label>
+            <select name="job_id" class="form-select">
+              <option value="">General Inquiry</option>
+              {% for j in active_jobs %}
+                <option value="{{ j.id }}">{{ j.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contact Method</label>
+            <select name="contact_method" class="form-select">
+              <option value="In-App Message">In-App Notification + Phone</option>
+              <option value="Phone Call Follow-up">Phone Call Follow-up</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message *</label>
+            <textarea name="message" class="form-control" required placeholder="Share work location, timing, and daily wage..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-accent" style="width:100%;">Send Message to Worker</button>
+        </form>
+
+        {% if contact_history %}
+          <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;" />
+          <h4 style="margin-top:0;">Recent Messages Sent</h4>
+          {% for ch in contact_history %}
+            <div style="font-size:0.86rem; padding:0.45rem 0; border-bottom:1px solid var(--border);">
+              <div>{{ ch.message }}</div>
+              <small style="color:var(--text-muted);">{{ ch.created_at }}</small>
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Search Skilled Workers – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "employer/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <form method="get" class="card" style="margin-bottom:1.5rem;">
+      <div class="grid grid-4">
+        <div class="form-group">
+          <label class="form-label">Skill</label>
+          <select name="skill" class="form-select">
+            <option value="">All Skills</option>
+            {% for s in skills_list %}
+              <option value="{{ s }}" {% if filters.skill == s %}selected{% endif %}>{{ skill_label(s) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <input type="text" name="city" class="form-control" placeholder="e.g. Bengaluru" value="{{ filters.city }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Locality / PIN</label>
+          <input type="text" name="locality" class="form-control" placeholder="e.g. Dasarahalli or 560057" value="{{ filters.locality }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Availability</label>
+          <select name="availability" class="form-select">
+            <option value="">Any Availability</option>
+            {% for opt in availability_options %}
+              <option value="{{ opt }}" {% if filters.availability == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <label class="form-label" style="margin:0;">Max Daily Wage (₹):</label>
+          <input type="number" name="max_wage" class="form-control" style="width:140px;" placeholder="e.g. 1000" value="{{ filters.max_wage }}" />
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="submit" class="btn btn-accent">Search Workers</button>
+          <a href="{{ url_for('employer.search_workers') }}" class="btn btn-outline">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    <p style="font-weight:600; color:var(--text-muted);">Found {{ workers|length }} worker(s)</p>
+
+    <div class="grid grid-2">
+      {% for w in workers %}
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem;">
+            <div>
+              <h3 style="margin:0 0 0.25rem;"><a href="{{ url_for('employer.worker_profile', worker_id=w.id) }}">{{ w.name }}</a></h3>
+              <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">📍 {{ w.location }}{% if w.pincode %} ({{ w.pincode }}){% endif %}</p>
+            </div>
+            <span class="badge badge-blue">{{ w.availability }}</span>
+          </div>
+          <p style="margin:0.65rem 0;"><strong>Skills:</strong> {{ w.skills }}</p>
+          <div class="job-meta">
+            <span>Experience: {{ w.experience_years }} yr(s)</span>
+            <span>Expected Wage: ₹{{ w.daily_wage_expectation }}/day</span>
+            {% if w.avg_rating %}
+              <span style="color:#b45309; font-weight:700;">★ {{ "%.1f"|format(w.avg_rating) }} ({{ w.reviews_count }})</span>
+            {% endif %}
+          </div>
+          <div style="margin-top:0.9rem; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.9rem;">📞 {{ w.phone }}</span>
+            <a href="{{ url_for('employer.worker_profile', worker_id=w.id) }}" class="btn btn-sm btn-primary">View Profile &amp; Contact</a>
+          </div>
+        </div>
+      {% else %}
+        <div class="card">No workers matched your filters.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

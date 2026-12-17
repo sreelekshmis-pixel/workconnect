@@ -1,0 +1,16 @@
+<div class="portal-header" style="background: linear-gradient(135deg, #0f172a, #1e40af);">
+  <div class="container">
+    <h1>Admin Control Panel</h1>
+    <p>Platform statistics, employer verification review, job moderation, and safety reports.</p>
+  </div>
+</div>
+<div class="portal-nav">
+  <div class="container portal-tabs">
+    <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">Overview</a>
+    <a href="{{ url_for('admin.workers') }}" class="{% if request.endpoint == 'admin.workers' %}active{% endif %}">Workers</a>
+    <a href="{{ url_for('admin.employers') }}" class="{% if request.endpoint == 'admin.employers' %}active{% endif %}">Employers &amp; Verifications</a>
+    <a href="{{ url_for('admin.jobs') }}" class="{% if request.endpoint == 'admin.jobs' %}active{% endif %}">Job Listings</a>
+    <a href="{{ url_for('admin.applications') }}" class="{% if request.endpoint == 'admin.applications' %}active{% endif %}">Applications</a>
+    <a href="{{ url_for('admin.reports') }}" class="{% if request.endpoint == 'admin.reports' %}active{% endif %}">Reports</a>
+  </div>
+</div>

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Worker Dashboard – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "worker/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <!-- Real Stats -->
+    <div class="grid grid-4" style="margin-bottom:1.5rem;">
+      <div class="stat-card">
+        <div class="stat-label">Applications Sent</div>
+        <div class="stat-value">{{ stats.total_apps }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Accepted Jobs</div>
+        <div class="stat-value" style="color:var(--accent);">{{ stats.accepted_apps }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Wages Earned</div>
+        <div class="stat-value" style="color:var(--accent-dark);">₹{{ "%.0f"|format(wage_totals.earned) }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Wage Balance</div>
+        <div class="stat-value" style="color:var(--warning);">₹{{ "%.0f"|format(wage_totals.pending) }}</div>
+      </div>
+    </div>
+
+    <!-- Quick Availability Update -->
+    <div class="card" style="margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+      <div>
+        <strong>Quick Availability Update</strong>
+        <p style="margin:0.15rem 0 0; color:var(--text-muted); font-size:0.9rem;">Keep your availability accurate to get higher job match scores.</p>
+      </div>
+      <form method="post" action="{{ url_for('worker.update_availability') }}" style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+        <select name="availability" class="form-select" style="width:auto; min-width:200px;">
+          {% for opt in availability_options %}
+            <option value="{{ opt }}" {% if worker.availability == opt %}selected{% endif %}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Update Availability</button>
+      </form>
+    </div>
+
+    <!-- Top Smart Matched Jobs -->
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+      <h2 style="margin:0;">Top Recommended Jobs for You</h2>
+      <a href="{{ url_for('worker.jobs') }}" class="btn btn-outline">View All Matched Jobs →</a>
+    </div>
+
+    <div class="disclaimer-box">{{ t('match_disclaimer') }}</div>
+
+    <div class="grid grid-2">
+      {% for job in top_jobs %}
+        <div class="card job-card">
+          <div>
+            <div class="job-card-header">
+              <div>
+                <h3 class="job-title"><a href="{{ url_for('public.job_detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+                <div style="font-size:0.9rem; color:var(--text-muted);">
+                  {{ job.company_name or job.employer_name }}
+                  {% if job.verification_status == 'verified' %}
+                    <span class="badge badge-green">✓ {{ t('verified_employer') }}</span>
+                  {% else %}
+                    <span class="badge badge-slate">{{ t('unverified_employer') }}</span>
+                  {% endif %}
+                </div>
+              </div>
+              <span class="match-badge match-{{ job.match.badge_class }}">{{ job.match.score }}% Match</span>
+            </div>
+
+            <div class="job-meta" style="margin-top:0.75rem;">
+              <span>📍 {{ job.location }}</span>
+              {% if job.match.distance_km is not none %}
+                <span class="badge badge-blue">~{{ job.match.distance_km }} km away</span>
+              {% endif %}
+              <span>🛠 {{ job.required_skills }}</span>
+              <span>📅 {{ job.job_date }}</span>
+            </div>
+            <div style="margin-top:0.55rem; font-size:0.85rem; color:var(--text-muted);">
+              {{ job.match.reasons | join(" · ") }}
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:0.8rem;">
+            <span class="wage-tag">₹{{ job.daily_wage }}{{ t('per_day') }}</span>
+            <div style="display:flex; gap:0.5rem;">
+              {% if job.application_status %}
+                <span class="badge badge-blue">{{ job.application_status }}</span>
+              {% else %}
+                <form method="post" action="{{ url_for('worker.apply_job', job_id=job.id) }}">
+                  <button type="submit" class="btn btn-sm btn-primary">{{ t('apply_now') }}</button>
+                </form>
+              {% endif %}
+              <a href="{{ url_for('public.job_detail', job_id=job.id) }}" class="btn btn-sm btn-outline">Details</a>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="card">No active jobs right now.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

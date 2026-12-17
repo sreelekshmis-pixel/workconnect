@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Notifications – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "worker/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container" style="max-width:850px;">
+    <h2>Your Notifications</h2>
+    <div class="grid">
+      {% for n in notifications %}
+        <div class="card" style="{% if not n.is_read %}border-left:4px solid var(--primary);{% endif %}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+            <div>
+              <strong>{{ n.title }}</strong>
+              <p style="margin:0.35rem 0; color:var(--text-muted);">{{ n.message }}</p>
+              <small style="color:var(--text-muted);">{{ n.created_at }}</small>
+            </div>
+            {% if n.link %}
+              <a href="{{ n.link }}" class="btn btn-sm btn-outline">Open</a>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <div class="card">No notifications yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

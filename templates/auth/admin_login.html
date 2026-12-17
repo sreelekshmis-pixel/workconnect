@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Admin Login – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:460px;">
+    <div class="card" style="border-top:4px solid #0f172a;">
+      <span class="badge badge-slate">Platform Moderation</span>
+      <h1 style="margin:0.5rem 0 0.25rem; font-size:1.7rem;">Admin Login</h1>
+      <p style="color:var(--text-muted); margin-top:0;">Sign in to review employer verifications, job listings, and reports.</p>
+
+      <form method="post">
+        <div class="form-group">
+          <label class="form-label">Admin Username *</label>
+          <input type="text" name="username" class="form-control" required placeholder="admin" value="{{ username }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" name="password" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Login to Admin Dashboard</button>
+      </form>
+
+      <div class="disclaimer-box" style="margin-top:1.25rem;">
+        <strong>Demo Admin Account:</strong> Username <code>admin</code> · Password <code>admin123</code>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

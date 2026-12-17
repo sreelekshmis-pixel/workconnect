@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Manage Reports – Admin – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <h2 style="margin:0;">User Reports ({{ reports|length }})</h2>
+      <div style="display:flex; gap:0.4rem;">
+        <a href="{{ url_for('admin.reports') }}" class="btn btn-sm btn-outline">All</a>
+        <a href="{{ url_for('admin.reports', status='Open') }}" class="btn btn-sm btn-outline">Open</a>
+        <a href="{{ url_for('admin.reports', status='Resolved') }}" class="btn btn-sm btn-outline">Resolved</a>
+        <a href="{{ url_for('admin.reports', status='Dismissed') }}" class="btn btn-sm btn-outline">Dismissed</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      {% for r in reports %}
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+            <div>
+              <span class="badge badge-red">{{ r.reason }}</span>
+              <span class="badge badge-slate">Target: {{ r.target_type }} #{{ r.target_id }}</span>
+              <span class="badge {% if r.status == 'Open' %}badge-amber{% elif r.status == 'Resolved' %}badge-green{% else %}badge-slate{% endif %}">{{ r.status }}</span>
+              <p style="margin:0.5rem 0 0.25rem;"><strong>Reporter:</strong> {{ r.reporter_name }} ({{ r.reporter_role }}) · {{ r.created_at }}</p>
+              <p style="margin:0;">{{ r.details }}</p>
+            </div>
+          </div>
+
+          <form method="post" action="{{ url_for('admin.update_report', report_id=r.id) }}" style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;">
+            <select name="status" class="form-select" style="width:auto;">
+              <option value="Open" {% if r.status == 'Open' %}selected{% endif %}>Open</option>
+              <option value="Reviewed" {% if r.status == 'Reviewed' %}selected{% endif %}>Reviewed</option>
+              <option value="Resolved" {% if r.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+              <option value="Dismissed" {% if r.status == 'Dismissed' %}selected{% endif %}>Dismissed</option>
+            </select>
+            <input type="text" name="admin_note" class="form-control" style="flex:1; min-width:220px;" placeholder="Admin resolution note..." value="{{ r.admin_note or '' }}" />
+            {% if r.target_type == 'job' and r.target_id %}
+              <label style="display:flex; align-items:center; gap:0.35rem; font-size:0.88rem; font-weight:600;">
+                <input type="checkbox" name="remove_target_job" value="1" />
+                Remove Job #{{ r.target_id }}
+              </label>
+            {% endif %}
+            <button type="submit" class="btn btn-sm btn-primary">Save Decision</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="card">No reports found.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

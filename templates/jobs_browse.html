@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Find Nearby Jobs – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<div class="portal-header">
+  <div class="container">
+    <h1>{{ t('nav_find_jobs') }}</h1>
+    <p>Filter local daily-wage jobs by skill, city, locality, PIN code, and distance.</p>
+  </div>
+</div>
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <form method="get" action="{{ url_for('public.browse_jobs') }}" class="card" style="margin-bottom:1.5rem;">
+      <input type="hidden" name="user_lat" id="user_lat" value="{{ request.args.get('user_lat', '') }}" />
+      <input type="hidden" name="user_lng" id="user_lng" value="{{ request.args.get('user_lng', '') }}" />
+
+      <div class="grid grid-4">
+        <div class="form-group">
+          <label class="form-label">Keyword</label>
+          <input type="text" name="q" class="form-control" placeholder="e.g. Painting, Plumbing" value="{{ filters.q }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Skill / Category</label>
+          <select name="skill" class="form-select">
+            <option value="">All Skills</option>
+            {% for s in skills_list %}
+              <option value="{{ s }}" {% if filters.skill == s %}selected{% endif %}>{{ skill_label(s) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <input type="text" name="city" class="form-control" placeholder="e.g. Bengaluru" value="{{ filters.city }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Job Locality / Area</label>
+          <input type="text" name="locality" class="form-control" placeholder="e.g. Jalahalli, Dasarahalli" value="{{ filters.locality }}" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Job PIN Code</label>
+          <input type="text" name="pincode" class="form-control" placeholder="e.g. 560013" value="{{ filters.pincode }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Reference Locality (for distance)</label>
+          <select name="ref_locality" class="form-select">
+            <option value="">Use Profile / GPS Location</option>
+            {% for loc in localities %}
+              <option value="{{ loc.locality }}" {% if filters.ref_locality == loc.locality %}selected{% endif %}>
+                {{ loc.locality }} ({{ loc.city }} - {{ loc.pincode }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Distance</label>
+          <select name="max_distance" class="form-select">
+            <option value="">Any Distance</option>
+            <option value="5" {% if filters.max_distance == '5' %}selected{% endif %}>Within 5 km</option>
+            <option value="10" {% if filters.max_distance == '10' %}selected{% endif %}>Within 10 km</option>
+            <option value="20" {% if filters.max_distance == '20' %}selected{% endif %}>Within 20 km</option>
+            <option value="50" {% if filters.max_distance == '50' %}selected{% endif %}>Within 50 km</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Min Daily Wage (₹)</label>
+          <input type="number" name="min_wage" class="form-control" placeholder="e.g. 800" value="{{ filters.min_wage }}" />
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-top:0.5rem;">
+        <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+          <button type="button" id="useGpsBtn" data-autosubmit="1" class="btn btn-sm btn-outline">📍 Use My GPS Location</button>
+          <span id="gpsStatus" style="font-size:0.86rem; color:var(--text-muted);">
+            {% if ref_label %}Showing distances from: <strong>{{ ref_label }}</strong>{% else %}Select a locality or GPS to measure distance.{% endif %}
+          </span>
+        </div>
+        <div style="display:flex; gap:0.6rem; align-items:center;">
+          <select name="sort_by" class="form-select" style="width:auto; min-height:40px;">
+            <option value="recommended" {% if filters.sort_by == 'recommended' %}selected{% endif %}>Sort: Best Match / Newest</option>
+            <option value="distance" {% if filters.sort_by == 'distance' %}selected{% endif %}>Sort: Nearest First</option>
+            <option value="wage_high" {% if filters.sort_by == 'wage_high' %}selected{% endif %}>Sort: Highest Wage</option>
+          </select>
+          <button type="submit" class="btn btn-primary">{{ t('btn_search') }}</button>
+          <a href="{{ url_for('public.browse_jobs') }}" class="btn btn-outline">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    {% if current_role == 'worker' %}
+      <div class="disclaimer-box">{{ t('match_disclaimer') }}</div>
+    {% endif %}
+
+    <p style="color:var(--text-muted); font-weight:600;">Found {{ jobs|length }} active job(s)</p>
+
+    <div class="grid grid-2">
+      {% for job in jobs %}
+        <div class="card job-card">
+          <div>
+            <div class="job-card-header">
+              <div>
+                <h3 class="job-title"><a href="{{ url_for('public.job_detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+                <div style="font-size:0.9rem; color:var(--text-muted);">
+                  {{ job.company_name or job.employer_name }}
+                  {% if job.verification_status == 'verified' %}
+                    <span class="badge badge-green">✓ {{ t('verified_employer') }}</span>
+                  {% elif job.verification_status == 'pending' %}
+                    <span class="badge badge-amber">{{ t('pending_employer') }}</span>
+                  {% else %}
+                    <span class="badge badge-slate">{{ t('unverified_employer') }}</span>
+                  {% endif %}
+                </div>
+              </div>
+              {% if job.match %}
+                <span class="match-badge match-{{ job.match.badge_class }}">{{ job.match.score }}% Match</span>
+              {% endif %}
+            </div>
+
+            <p style="margin:0.75rem 0; color:var(--text-muted); font-size:0.94rem;">{{ job.description[:150] }}{% if job.description|length > 150 %}...{% endif %}</p>
+
+            <div class="job-meta">
+              <span>📍 {{ job.location }}{% if job.pincode %} ({{ job.pincode }}){% endif %}</span>
+              {% if job.distance_km is not none %}
+                <span class="badge badge-blue">~{{ job.distance_km }} km away</span>
+              {% endif %}
+              <span>🛠 {{ job.required_skills }}</span>
+              <span>👥 {{ job.workers_required }} needed</span>
+              <span>🕒 {{ job.working_hours }}</span>
+              <span>📅 {{ job.job_date }} · {{ job.duration_days }} day(s)</span>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; border-top:1px solid var(--border); padding-top:0.85rem;">
+            <div>
+              <span class="wage-tag">₹{{ job.daily_wage }}</span><span style="color:var(--text-muted); font-size:0.86rem;">{{ t('per_day') }}</span>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              {% if current_role == 'worker' %}
+                <form method="post" action="{{ url_for('worker.toggle_favourite', job_id=job.id) }}">
+                  <button type="submit" class="btn btn-sm btn-outline">
+                    {% if job.is_favourite %}★ {{ t('saved_favourite') }}{% else %}☆ {{ t('save_favourite') }}{% endif %}
+                  </button>
+                </form>
+                {% if job.application_status %}
+                  <span class="badge badge-blue">Applied ({{ job.application_status }})</span>
+                {% endif %}
+              {% endif %}
+              <a href="{{ url_for('public.job_detail', job_id=job.id) }}" class="btn btn-sm btn-primary">View &amp; Apply</a>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="card">
+          <h3>No matching jobs found</h3>
+          <p style="color:var(--text-muted);">Try widening your distance filter or clearing the locality filter.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

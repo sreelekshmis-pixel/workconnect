@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <div class="grid grid-4" style="margin-bottom:1.5rem;">
+      <div class="stat-card">
+        <div class="stat-label">Registered Workers</div>
+        <div class="stat-value">{{ stats.total_workers }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Employers (Verified / Total)</div>
+        <div class="stat-value" style="color:var(--accent);">{{ stats.verified_employers }} / {{ stats.total_employers }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Jobs (Active / Completed)</div>
+        <div class="stat-value">{{ stats.active_jobs }} / {{ stats.completed_jobs }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Open Reports · Pending Verif.</div>
+        <div class="stat-value" style="color:var(--warning);">{{ stats.open_reports }} · {{ stats.pending_verifications }}</div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+          <h3 style="margin:0;">Pending Employer Verifications</h3>
+          <a href="{{ url_for('admin.employers', verification='pending') }}" class="btn btn-sm btn-outline">View All</a>
+        </div>
+        {% for emp in pending_employers %}
+          <div style="border-bottom:1px solid var(--border); padding:0.75rem 0;">
+            <strong>{{ emp.company_name }}</strong> ({{ emp.name }})<br/>
+            <small style="color:var(--text-muted);">{{ emp.location }} · 📞 {{ emp.phone }}</small><br/>
+            <small>Doc Note: <strong>{{ emp.verification_doc_note or 'None provided' }}</strong></small>
+            <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+              <form method="post" action="{{ url_for('admin.verify_employer', employer_id=emp.id) }}">
+                <input type="hidden" name="decision" value="verified" />
+                <button type="submit" class="btn btn-sm btn-accent">✓ Approve</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.verify_employer', employer_id=emp.id) }}">
+                <input type="hidden" name="decision" value="rejected" />
+                <button type="submit" class="btn btn-sm btn-danger-outline">✕ Reject</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <p style="color:var(--text-muted);">No pending employer verification requests.</p>
+        {% endfor %}
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+          <h3 style="margin:0;">Open User Reports</h3>
+          <a href="{{ url_for('admin.reports', status='Open') }}" class="btn btn-sm btn-outline">Manage Reports</a>
+        </div>
+        {% for rep in open_reports %}
+          <div style="border-bottom:1px solid var(--border); padding:0.75rem 0;">
+            <span class="badge badge-red">{{ rep.reason }}</span>
+            <small style="color:var(--text-muted);">Target: {{ rep.target_type }} #{{ rep.target_id }} · By {{ rep.reporter_name }}</small>
+            <p style="margin:0.35rem 0; font-size:0.9rem;">{{ rep.details }}</p>
+          </div>
+        {% else %}
+          <p style="color:var(--text-muted);">No open reports.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem;">
+      <h3 style="margin-top:0;">Recent Contact Messages ({{ stats.contact_messages }})</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Phone / Email</th><th>Subject</th><th>Message</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            {% for msg in contact_messages %}
+              <tr>
+                <td><strong>{{ msg.name }}</strong></td>
+                <td>{{ msg.phone or '—' }}<br/><small>{{ msg.email or '' }}</small></td>
+                <td>{{ msg.subject }}</td>
+                <td>{{ msg.message }}</td>
+                <td>{{ msg.created_at }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5">No contact messages received yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

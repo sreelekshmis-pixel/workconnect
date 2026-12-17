@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}About Us – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<div class="portal-header">
+  <div class="container">
+    <h1>About WorkConnect</h1>
+    <p>Bridging skilled daily-wage workers and local employers with trust and transparency.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-2" style="align-items:center; gap:2rem;">
+      <div>
+        <h2>Why We Built WorkConnect</h2>
+        <p>
+          Millions of skilled daily-wage workers—masons, painters, electricians, plumbers, carpenters, welders, and helpers—depend on word-of-mouth or morning labour chowks to find work. Meanwhile, local contractors and homeowners struggle to verify availability and skills quickly.
+        </p>
+        <p>
+          WorkConnect brings clarity to local hiring through skill-and-location suitability matching, verified employer badges, digital worker profiles, daily attendance logs, and transparent wage tracking in both English and Kannada.
+        </p>
+        <div class="disclaimer-box">
+          <strong>Important Note:</strong> WorkConnect facilitates discovery, communication, and transparent attendance/wage record-keeping. All wages and payments are settled directly between employers and workers.
+        </div>
+      </div>
+      <div>
+        <img src="{{ url_for('static', filename='images/connect-illustration.jpg') }}" alt="WorkConnect community" style="border-radius:16px; border:1px solid var(--border);" />
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

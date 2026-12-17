@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Manage Job Listings – Admin – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <h2 style="margin:0;">All Job Listings ({{ jobs|length }})</h2>
+      <div style="display:flex; gap:0.4rem;">
+        <a href="{{ url_for('admin.jobs') }}" class="btn btn-sm btn-outline">All</a>
+        <a href="{{ url_for('admin.jobs', status='active') }}" class="btn btn-sm btn-outline">Active</a>
+        <a href="{{ url_for('admin.jobs', status='completed') }}" class="btn btn-sm btn-outline">Completed</a>
+        <a href="{{ url_for('admin.jobs', status='removed') }}" class="btn btn-sm btn-outline">Removed</a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Job Title &amp; Skills</th>
+            <th>Employer</th>
+            <th>Location &amp; Wage</th>
+            <th>Apps</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for j in jobs %}
+            <tr>
+              <td>#{{ j.id }}</td>
+              <td><strong>{{ j.title }}</strong><br/><small>{{ j.required_skills }}</small></td>
+              <td>{{ j.company_name or j.employer_name }}</td>
+              <td>{{ j.location }}<br/><small>₹{{ j.daily_wage }}/day</small></td>
+              <td>{{ j.app_count }}</td>
+              <td>
+                <span class="badge {% if j.status == 'active' %}badge-green{% elif j.status == 'removed' %}badge-red{% else %}badge-slate{% endif %}">
+                  {{ j.status|title }}
+                </span>
+              </td>
+              <td>
+                {% if j.status != 'removed' %}
+                  <form method="post" action="{{ url_for('admin.update_job_status', job_id=j.id) }}">
+                    <input type="hidden" name="status" value="removed" />
+                    <button type="submit" class="btn btn-sm btn-danger-outline">Remove Listing</button>
+                  </form>
+                {% else %}
+                  <form method="post" action="{{ url_for('admin.update_job_status', job_id=j.id) }}">
+                    <input type="hidden" name="status" value="active" />
+                    <button type="submit" class="btn btn-sm btn-outline">Restore</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7">No jobs found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

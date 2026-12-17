@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Applications &amp; Work History – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "worker/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <h2>Your Job Applications &amp; Work History</h2>
+    <div class="grid">
+      {% for app in applications %}
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem;">
+            <div>
+              <h3 style="margin:0 0 0.25rem;"><a href="{{ url_for('public.job_detail', job_id=app.job_id) }}">{{ app.title }}</a></h3>
+              <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">
+                {{ app.company_name or app.employer_name }} · 📍 {{ app.location }} · ₹{{ app.daily_wage }}/day · Job Date: {{ app.job_date }}
+              </p>
+              {% if app.status == 'Accepted' %}
+                <p style="margin:0.35rem 0 0; font-size:0.9rem;">📞 Employer Phone: <strong>{{ app.employer_phone }}</strong></p>
+              {% endif %}
+            </div>
+            <div style="text-align:right;">
+              {% if app.status == 'Accepted' %}
+                <span class="badge badge-green">Accepted</span>
+              {% elif app.status == 'Rejected' %}
+                <span class="badge badge-red">Rejected</span>
+              {% else %}
+                <span class="badge badge-amber">Pending</span>
+              {% endif %}
+              <span class="badge badge-slate">Job: {{ app.job_status|title }}</span>
+              <div style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;">Match at apply: {{ app.match_score }}%</div>
+            </div>
+          </div>
+
+          {% if app.status == 'Accepted' and app.job_status == 'completed' %}
+            <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid var(--border);">
+              {% if app.job_id in reviewed_jobs %}
+                <span class="badge badge-green">✓ You reviewed this employer</span>
+              {% else %}
+                <form method="post" action="{{ url_for('worker.review_employer') }}" style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;">
+                  <input type="hidden" name="job_id" value="{{ app.job_id }}" />
+                  <strong>Rate Employer:</strong>
+                  <select name="rating" class="form-select" style="width:auto;">
+                    <option value="5">★★★★★ (5)</option>
+                    <option value="4">★★★★☆ (4)</option>
+                    <option value="3">★★★☆☆ (3)</option>
+                    <option value="2">★★☆☆☆ (2)</option>
+                    <option value="1">★☆☆☆☆ (1)</option>
+                  </select>
+                  <input type="text" name="comment" class="form-control" style="flex:1; min-width:220px;" placeholder="Share your experience working with this employer..." required />
+                  <button type="submit" class="btn btn-sm btn-accent">Submit Review</button>
+                </form>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="card">
+          <p>You haven't applied to any jobs yet.</p>
+          <a href="{{ url_for('worker.jobs') }}" class="btn btn-primary">Find Matching Jobs</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Attendance &amp; Wage Management – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "employer/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <div class="card" style="margin-bottom:1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+      <div>
+        <h2 style="margin:0;">Attendance &amp; Wage Tracking</h2>
+        <p style="margin:0.2rem 0 0; color:var(--text-muted);">Select a job to record daily attendance and update worker wage records.</p>
+      </div>
+      <form method="get" style="display:flex; gap:0.6rem; align-items:center;">
+        <select name="job_id" class="form-select" onchange="this.form.submit()">
+          {% for j in employer_jobs %}
+            <option value="{{ j.id }}" {% if selected_job and selected_job.id == j.id %}selected{% endif %}>
+              {{ j.title }} ({{ j.status|title }})
+            </option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+
+    <div class="disclaimer-box">{{ t('wage_disclaimer') }}</div>
+
+    {% if selected_job %}
+      {% if assigned_workers %}
+        {% for aw in assigned_workers %}
+          <div class="card" style="margin-bottom:1.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+              <div>
+                <h3 style="margin:0;">{{ aw.name }} <small style="color:var(--text-muted); font-weight:400;">({{ aw.skills }} · 📞 {{ aw.phone }})</small></h3>
+              </div>
+              <span class="badge {% if aw.payment_status == 'Paid' %}badge-green{% elif aw.payment_status == 'Partially Paid' %}badge-blue{% else %}badge-amber{% endif %}">
+                {{ aw.payment_status }}
+              </span>
+            </div>
+
+            <div class="grid grid-5" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:0.75rem; background:#f8fafc; padding:0.9rem; border-radius:10px; border:1px solid var(--border); margin-bottom:1rem;">
+              <div><small>Agreed Daily Wage</small><br/><strong>₹{{ aw.agreed_daily_wage }}</strong></div>
+              <div><small>Days Worked</small><br/><strong>{{ "%.1f"|format(aw.days_worked) }}</strong></div>
+              <div><small>Total Earned</small><br/><strong style="color:var(--accent-dark);">₹{{ "%.0f"|format(aw.total_earned) }}</strong></div>
+              <div><small>Amount Paid</small><br/><strong style="color:var(--primary);">₹{{ "%.0f"|format(aw.amount_paid) }}</strong></div>
+              <div><small>Pending Balance</small><br/><strong style="color:var(--warning);">₹{{ "%.0f"|format(aw.pending_amount) }}</strong></div>
+            </div>
+
+            <div class="grid grid-2">
+              <!-- Record Attendance -->
+              <form method="post" style="background:#f8fafc; padding:1rem; border-radius:10px; border:1px solid var(--border);">
+                <input type="hidden" name="action" value="record_attendance" />
+                <input type="hidden" name="job_id" value="{{ selected_job.id }}" />
+                <input type="hidden" name="worker_id" value="{{ aw.worker_id }}" />
+                <h4 style="margin:0 0 0.65rem;">Record Daily Attendance</h4>
+                <div class="grid grid-3">
+                  <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="work_date" class="form-control" required value="{{ today }}" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                      <option value="Present">Present (1.0 day)</option>
+                      <option value="Half-Day">Half-Day (0.5 day)</option>
+                      <option value="Absent">Absent (0 day)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Hours</label>
+                    <input type="number" step="0.5" name="hours_worked" class="form-control" value="8" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <input type="text" name="notes" class="form-control" placeholder="Work note (optional)" />
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">Save Attendance</button>
+              </form>
+
+              <!-- Update Wage / Payment -->
+              <form method="post" style="background:#f8fafc; padding:1rem; border-radius:10px; border:1px solid var(--border);">
+                <input type="hidden" name="action" value="update_wage" />
+                <input type="hidden" name="job_id" value="{{ selected_job.id }}" />
+                <input type="hidden" name="worker_id" value="{{ aw.worker_id }}" />
+                <h4 style="margin:0 0 0.65rem;">Update Wage &amp; Payment Record</h4>
+                <div class="grid grid-2">
+                  <div class="form-group">
+                    <label class="form-label">Agreed Daily Wage (₹)</label>
+                    <input type="number" name="agreed_daily_wage" class="form-control" required value="{{ aw.agreed_daily_wage }}" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Total Amount Paid (₹)</label>
+                    <input type="number" step="1" name="amount_paid" class="form-control" required value="{{ "%.0f"|format(aw.amount_paid) }}" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <input type="text" name="payment_note" class="form-control" placeholder="e.g. ₹1,500 paid in cash on Friday" value="{{ aw.payment_note }}" />
+                </div>
+                <button type="submit" class="btn btn-sm btn-accent">Update Wage Record</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+
+        <h3>Attendance Log for "{{ selected_job.title }}"</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Worker</th>
+                <th>Status</th>
+                <th>Hours</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for log in attendance_logs %}
+                <tr>
+                  <td>{{ log.work_date }}</td>
+                  <td><strong>{{ log.worker_name }}</strong></td>
+                  <td>
+                    <span class="badge {% if log.status == 'Present' %}badge-green{% elif log.status == 'Half-Day' %}badge-amber{% else %}badge-red{% endif %}">
+                      {{ log.status }}
+                    </span>
+                  </td>
+                  <td>{{ log.hours_worked }}</td>
+                  <td>{{ log.notes or '—' }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5">No attendance recorded for this job yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="card">
+          <p>No accepted workers assigned to "{{ selected_job.title }}" yet. Accept applicants first to record attendance and wages.</p>
+          <a href="{{ url_for('employer.job_applicants', job_id=selected_job.id) }}" class="btn btn-primary">Review Applicants</a>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="card">You haven't posted any jobs yet.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

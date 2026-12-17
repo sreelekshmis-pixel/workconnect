@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}{{ t('brand') }} – {{ t('tagline') }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-badge">
+        <span>✓ Local Skill &amp; Wage Transparency</span>
+      </div>
+      <h1>{{ t('hero_title') }}</h1>
+      <p class="hero-subtitle">{{ t('hero_subtitle') }}</p>
+
+      <div class="hero-cta">
+        {% if current_role == 'worker' %}
+          <a href="{{ url_for('worker.jobs') }}" class="btn btn-lg btn-primary">{{ t('nav_find_jobs') }}</a>
+          <a href="{{ url_for('worker.dashboard') }}" class="btn btn-lg btn-outline">{{ t('nav_worker_portal') }}</a>
+        {% elif current_role == 'employer' %}
+          <a href="{{ url_for('employer.post_job') }}" class="btn btn-lg btn-accent">+ Post a Job</a>
+          <a href="{{ url_for('employer.dashboard') }}" class="btn btn-lg btn-outline">{{ t('nav_employer_portal') }}</a>
+        {% else %}
+          <a href="{{ url_for('auth.worker_login') }}" class="btn btn-lg btn-primary">{{ t('hero_btn_worker') }}</a>
+          <a href="{{ url_for('auth.employer_login') }}" class="btn btn-lg btn-accent">{{ t('hero_btn_employer') }}</a>
+        {% endif %}
+        <a href="{{ url_for('public.browse_jobs') }}" class="btn btn-lg btn-outline">{{ t('hero_btn_browse') }}</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <strong>{{ stats.active_jobs_count }}</strong>
+          <span>Active Local Jobs</span>
+        </div>
+        <div class="hero-stat">
+          <strong>{{ stats.workers_count }}</strong>
+          <span>Skilled Workers</span>
+        </div>
+        <div class="hero-stat">
+          <strong>{{ stats.employers_count }}</strong>
+          <span>Local Employers</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <img src="{{ url_for('static', filename='images/hero-workers.jpg') }}" alt="Skilled Indian construction and daily-wage workers on site" />
+    </div>
+  </div>
+</section>
+
+<!-- Two Distinct Portals Highlight -->
+<section class="section">
+  <div class="container">
+    <div class="grid grid-2">
+      <div class="card" style="border-top: 4px solid var(--primary);">
+        <span class="badge badge-blue">Worker Portal</span>
+        <h3 style="margin: 0.65rem 0 0.4rem;">Looking for Daily-Wage Work Nearby?</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.1rem;">
+          Create your digital worker profile, list your skills and daily wage expectation, discover nearby jobs with suitability scores, and track your attendance and earned wages.
+        </p>
+        <div style="display:flex; gap:0.7rem; flex-wrap:wrap;">
+          <a href="{{ url_for('auth.worker_register') }}" class="btn btn-primary">Register as Worker</a>
+          <a href="{{ url_for('auth.worker_login') }}" class="btn btn-outline">Worker Login</a>
+        </div>
+      </div>
+
+      <div class="card" style="border-top: 4px solid var(--accent);">
+        <span class="badge badge-green">Employer Portal</span>
+        <h3 style="margin: 0.65rem 0 0.4rem;">Need Reliable Skilled Workers Quickly?</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.1rem;">
+          Post local jobs, filter workers by skill and locality, review worker experience, record daily attendance, and maintain transparent wage records.
+        </p>
+        <div style="display:flex; gap:0.7rem; flex-wrap:wrap;">
+          <a href="{{ url_for('auth.employer_register') }}" class="btn btn-accent">Register as Employer</a>
+          <a href="{{ url_for('auth.employer_login') }}" class="btn btn-outline">Employer Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Popular Job Categories -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ t('sec_categories') }}</h2>
+      <p>Browse verified local opportunities across skilled trades and daily-wage work.</p>
+    </div>
+
+    <div class="grid grid-3">
+      {% for cat in categories %}
+        <a href="{{ url_for('public.browse_jobs', skill=cat.name) }}" class="category-card">
+          <div class="cat-icon">{{ cat.name[0] }}</div>
+          <div>
+            <div style="font-weight:700;">{{ skill_label(cat.name) }}</div>
+            <div style="font-size:0.86rem; color:var(--text-muted);">{{ cat.count }} open job(s)</div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ t('sec_how_it_works') }}</h2>
+      <p>Simple, mobile-friendly steps designed for everyday workers and contractors.</p>
+    </div>
+
+    <div class="grid grid-2" style="align-items:center; gap:2rem;">
+      <div>
+        <img src="{{ url_for('static', filename='images/connect-illustration.jpg') }}" alt="Contractor and worker connecting on WorkConnect" style="border-radius:16px; border:1px solid var(--border); box-shadow:var(--shadow-sm);" />
+      </div>
+      <div class="grid" style="gap:1rem;">
+        <div class="card">
+          <strong>1. Create Your Free Profile</strong>
+          <p style="margin:0.3rem 0 0; color:var(--text-muted);">Workers add their skills, locality, availability, and daily wage expectation in English or Kannada.</p>
+        </div>
+        <div class="card">
+          <strong>2. Smart Skill &amp; Location Matching</strong>
+          <p style="margin:0.3rem 0 0; color:var(--text-muted);">Our matching engine highlights nearby jobs with an estimated suitability score so the best opportunities appear first.</p>
+        </div>
+        <div class="card">
+          <strong>3. Work, Track Attendance &amp; Wages</strong>
+          <p style="margin:0.3rem 0 0; color:var(--text-muted);">Employers record daily attendance and wage payments, building a trusted digital work history for every worker.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Nearby Jobs -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ t('sec_featured_jobs') }}</h2>
+      <p>Live active openings from employers in our database.</p>
+    </div>
+
+    {% if current_role == 'worker' %}
+      <div class="disclaimer-box">
+        <strong>Note:</strong> {{ t('match_disclaimer') }}
+      </div>
+    {% endif %}
+
+    <div class="grid grid-3">
+      {% for job in featured_jobs %}
+        <div class="card job-card">
+          <div>
+            <div class="job-card-header">
+              <div>
+                <h3 class="job-title"><a href="{{ url_for('public.job_detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+                <div style="font-size:0.9rem; color:var(--text-muted);">
+                  {{ job.company_name or job.employer_name }}
+                  {% if job.verification_status == 'verified' %}
+                    <span class="badge badge-green">✓ {{ t('verified_employer') }}</span>
+                  {% elif job.verification_status == 'pending' %}
+                    <span class="badge badge-amber">{{ t('pending_employer') }}</span>
+                  {% else %}
+                    <span class="badge badge-slate">{{ t('unverified_employer') }}</span>
+                  {% endif %}
+                </div>
+              </div>
+              {% if job.match %}
+                <span class="match-badge match-{{ job.match.badge_class }}">{{ job.match.score }}% Match</span>
+              {% endif %}
+            </div>
+
+            <div class="job-meta" style="margin-top:0.85rem;">
+              <span>📍 {{ job.location }}{% if job.pincode %} ({{ job.pincode }}){% endif %}</span>
+              <span>🛠 {{ job.required_skills }}</span>
+              <span>🕒 {{ job.working_hours }}</span>
+              <span>📅 Starts {{ job.job_date }} ({{ job.duration_days }} day{{ 's' if job.duration_days != 1 else '' }})</span>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:0.85rem;">
+            <div>
+              <span class="wage-tag">₹{{ job.daily_wage }}</span><span style="color:var(--text-muted); font-size:0.86rem;">{{ t('per_day') }}</span>
+            </div>
+            <a href="{{ url_for('public.job_detail', job_id=job.id) }}" class="btn btn-sm btn-primary">View Details</a>
+          </div>
+        </div>
+      {% else %}
+        <div class="card">No active jobs right now. Check back soon!</div>
+      {% endfor %}
+    </div>
+
+    <div style="text-align:center; margin-top:2rem;">
+      <a href="{{ url_for('public.browse_jobs') }}" class="btn btn-outline btn-lg">Explore All Local Jobs →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Benefits -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ t('sec_benefits') }}</h2>
+      <p>Built specifically to solve trust, visibility, and wage clarity in local daily-wage hiring.</p>
+    </div>
+    <div class="grid grid-4">
+      <div class="card">
+        <h4>📍 Nearby Discovery</h4>
+        <p style="color:var(--text-muted); margin:0;">Filter jobs by city, locality, PIN code, or distance to cut travel time and costs.</p>
+      </div>
+      <div class="card">
+        <h4>🛡️ Verified Employers</h4>
+        <p style="color:var(--text-muted); margin:0;">Clear badges distinguish verified contractors from unverified accounts.</p>
+      </div>
+      <div class="card">
+        <h4>📒 Attendance &amp; Wages</h4>
+        <p style="color:var(--text-muted); margin:0;">Transparent logs of days worked, agreed daily wage, paid amounts, and pending balance.</p>
+      </div>
+      <div class="card">
+        <h4>🌐 English &amp; ಕನ್ನಡ</h4>
+        <p style="color:var(--text-muted); margin:0;">One-click language switch and large-text mode for accessible everyday use.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ t('sec_testimonials') }}</h2>
+      <p>Feedback from completed jobs recorded on WorkConnect.</p>
+    </div>
+    <div class="grid grid-3">
+      {% for rev in testimonials %}
+        <div class="card">
+          <div style="color:#f59e0b; font-weight:800; margin-bottom:0.4rem;">
+            {% for _ in range(rev.rating) %}★{% endfor %}{% for _ in range(5 - rev.rating) %}☆{% endfor %}
+          </div>
+          <p style="margin:0 0 0.9rem; font-style:italic;">"{{ rev.comment }}"</p>
+          <div style="font-weight:700;">{{ rev.reviewer_name }}</div>
+          <div style="font-size:0.85rem; color:var(--text-muted);">Job: {{ rev.job_title }} ({{ rev.reviewer_loc }})</div>
+        </div>
+      {% else %}
+        <div class="card">Reviews from completed jobs will appear here.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

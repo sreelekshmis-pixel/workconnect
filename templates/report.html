@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Report a Problem – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<div class="portal-header">
+  <div class="container">
+    <h1>{{ t('nav_report') }}</h1>
+    <p>Help keep WorkConnect safe by reporting fake listings, incorrect wages, or suspicious employers.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container" style="max-width:720px;">
+    <div class="card">
+      <form method="post" action="{{ url_for('public.report_issue') }}">
+        <div class="form-group">
+          <label class="form-label">Your Name *</label>
+          <input type="text" name="reporter_name" class="form-control" required value="{{ form_data.get('reporter_name', current_user['name'] if current_user else '') }}" />
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label">What are you reporting?</label>
+            <select name="target_type" class="form-select">
+              <option value="job" {% if target_type == 'job' %}selected{% endif %}>Fake or Misleading Job Listing</option>
+              <option value="employer" {% if target_type == 'employer' %}selected{% endif %}>Suspicious Employer</option>
+              <option value="worker" {% if target_type == 'worker' %}selected{% endif %}>Worker Issue</option>
+              <option value="other" {% if target_type == 'other' %}selected{% endif %}>Other Issue</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Job / Account ID (if known)</label>
+            <input type="number" name="target_id" class="form-control" value="{{ target_id or 0 }}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reason *</label>
+          <select name="reason" class="form-select" required>
+            <option value="">Select reason...</option>
+            <option value="Fake job listing">Fake job listing</option>
+            <option value="Incorrect wage details">Incorrect wage details</option>
+            <option value="Suspicious employer or asking for fees">Suspicious employer / asking for registration fees</option>
+            <option value="Unpaid or disputed wages">Unpaid or disputed wages</option>
+            <option value="Safety concern">Site safety concern</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Details *</label>
+          <textarea name="details" class="form-control" required placeholder="Describe the issue clearly so our admin team can investigate...">{{ form_data.get('details', '') }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-danger btn-lg">Submit Report</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

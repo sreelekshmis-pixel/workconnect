@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Employer Login – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:500px;">
+    <div class="card" style="border-top:4px solid var(--accent);">
+      <span class="badge badge-green">Employer Portal</span>
+      <h1 style="margin:0.5rem 0 0.25rem; font-size:1.7rem;">Employer Login</h1>
+      <p style="color:var(--text-muted); margin-top:0;">Log in to post jobs, hire skilled workers, and track attendance.</p>
+
+      <form method="post">
+        <div class="form-group">
+          <label class="form-label">Phone Number or Email *</label>
+          <input type="text" name="identifier" class="form-control" required placeholder="e.g. 9988776655" value="{{ identifier }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" name="password" class="form-control" required placeholder="Enter your password" />
+        </div>
+        <button type="submit" class="btn btn-accent btn-lg" style="width:100%;">{{ t('btn_login') }}</button>
+      </form>
+
+      <div class="disclaimer-box" style="margin-top:1.25rem;">
+        <strong>Demo Employer Account:</strong> Phone <code>9988776655</code> · Password <code>employer123</code> (Sri Sai Builders &amp; Renovations)
+      </div>
+
+      <p style="text-align:center; margin:1rem 0 0;">
+        New employer or contractor? <a href="{{ url_for('auth.employer_register') }}"><strong>Register as Employer</strong></a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

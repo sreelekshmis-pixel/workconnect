@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Attendance &amp; Wages – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "worker/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <div class="grid grid-4" style="margin-bottom:1.25rem;">
+      <div class="stat-card">
+        <div class="stat-label">Total Days Worked</div>
+        <div class="stat-value">{{ "%.1f"|format(totals.days) }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Wages Earned</div>
+        <div class="stat-value" style="color:var(--accent-dark);">₹{{ "%.0f"|format(totals.earned) }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Amount Paid</div>
+        <div class="stat-value" style="color:var(--primary);">₹{{ "%.0f"|format(totals.paid) }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Balance</div>
+        <div class="stat-value" style="color:var(--warning);">₹{{ "%.0f"|format(totals.pending) }}</div>
+      </div>
+    </div>
+
+    <div class="disclaimer-box">{{ t('wage_disclaimer') }}</div>
+
+    <h2>Wage Records by Job</h2>
+    <div class="table-wrap" style="margin-bottom:2rem;">
+      <table>
+        <thead>
+          <tr>
+            <th>Job &amp; Employer</th>
+            <th>Agreed Daily Wage</th>
+            <th>Days Worked</th>
+            <th>Total Earned</th>
+            <th>Amount Paid</th>
+            <th>Pending Amount</th>
+            <th>Status &amp; Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for wr in wage_records %}
+            <tr>
+              <td>
+                <strong>{{ wr.job_title }}</strong><br/>
+                <small style="color:var(--text-muted);">{{ wr.company_name or wr.employer_name }}</small>
+              </td>
+              <td>₹{{ wr.agreed_daily_wage }}</td>
+              <td>{{ "%.1f"|format(wr.days_worked) }}</td>
+              <td><strong>₹{{ "%.0f"|format(wr.total_earned) }}</strong></td>
+              <td style="color:var(--accent-dark);">₹{{ "%.0f"|format(wr.amount_paid) }}</td>
+              <td style="color:var(--warning); font-weight:700;">₹{{ "%.0f"|format(wr.pending_amount) }}</td>
+              <td>
+                <span class="badge {% if wr.payment_status == 'Paid' %}badge-green{% elif wr.payment_status == 'Partially Paid' %}badge-blue{% else %}badge-amber{% endif %}">
+                  {{ wr.payment_status }}
+                </span>
+                {% if wr.payment_note %}<div style="font-size:0.84rem; color:var(--text-muted); margin-top:0.25rem;">{{ wr.payment_note }}</div>{% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7">No wage records yet. Wage tracking starts once an application is accepted.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Daily Attendance Log</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Job</th>
+            <th>Employer</th>
+            <th>Status</th>
+            <th>Hours</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for att in attendance_logs %}
+            <tr>
+              <td><strong>{{ att.work_date }}</strong></td>
+              <td>{{ att.job_title }}</td>
+              <td>{{ att.company_name }}</td>
+              <td>
+                <span class="badge {% if att.status == 'Present' %}badge-green{% elif att.status == 'Half-Day' %}badge-amber{% else %}badge-red{% endif %}">
+                  {{ att.status }}
+                </span>
+              </td>
+              <td>{{ att.hours_worked }} hrs</td>
+              <td>{{ att.notes or '—' }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6">No attendance entries recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

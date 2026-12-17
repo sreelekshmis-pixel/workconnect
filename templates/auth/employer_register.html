@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Employer Registration – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:760px;">
+    <div class="card" style="border-top:4px solid var(--accent);">
+      <span class="badge badge-green">Employer Portal</span>
+      <h1 style="margin:0.5rem 0 0.25rem; font-size:1.75rem;">Employer &amp; Contractor Registration</h1>
+      <p style="color:var(--text-muted); margin-top:0;">Create your employer account to post daily-wage jobs and manage workers.</p>
+
+      <form method="post">
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label">Contact Person Name *</label>
+            <input type="text" name="name" class="form-control" required placeholder="e.g. Kiran Rao" value="{{ form_data.get('name', '') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Company / Contractor Name *</label>
+            <input type="text" name="company_name" class="form-control" required placeholder="e.g. Sri Sai Builders" value="{{ form_data.get('company_name', '') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Business Type</label>
+            <select name="business_type" class="form-select">
+              <option value="Civil Contractor">Civil Contractor</option>
+              <option value="Interior Contractor">Interior Contractor</option>
+              <option value="Homeowner / Individual">Homeowner / Individual</option>
+              <option value="Facility & Maintenance">Facility &amp; Maintenance</option>
+              <option value="Factory / Warehouse">Factory / Warehouse</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">10-Digit Phone Number *</label>
+            <input type="tel" name="phone" class="form-control" required placeholder="e.g. 9988776655" value="{{ form_data.get('phone', '') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email (Optional)</label>
+            <input type="email" name="email" class="form-control" value="{{ form_data.get('email', '') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quick Area Select</label>
+            <select id="localityPreset" class="form-select">
+              <option value="">Choose locality or type manually...</option>
+              {% for loc in localities %}
+                <option value="{{ loc.locality }}" data-city="{{ loc.city }}" data-pincode="{{ loc.pincode }}">
+                  {{ loc.locality }} ({{ loc.city }} - {{ loc.pincode }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Locality / Area *</label>
+            <input type="text" name="locality" class="form-control" required placeholder="e.g. Jalahalli" value="{{ form_data.get('locality', '') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">City *</label>
+            <input type="text" name="city" class="form-control" required value="{{ form_data.get('city', 'Bengaluru') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">PIN Code</label>
+            <input type="text" name="pincode" class="form-control" placeholder="e.g. 560013" value="{{ form_data.get('pincode', '') }}" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Company / Work Details</label>
+          <textarea name="company_details" class="form-control" placeholder="Briefly describe the type of projects you handle...">{{ form_data.get('company_details', '') }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Verification Reference (Optional – GSTIN / Labour License / Shop Act ID)</label>
+          <input type="text" name="verification_doc_note" class="form-control" placeholder="Provide ID/registration note to request Verified Employer badge" value="{{ form_data.get('verification_doc_note', '') }}" />
+        </div>
+
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label">Password (min 6 chars) *</label>
+            <input type="password" name="password" class="form-control" required minlength="6" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password *</label>
+            <input type="password" name="confirm_password" class="form-control" required minlength="6" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-accent btn-lg" style="width:100%;">Create Employer Account</button>
+      </form>
+
+      <p style="text-align:center; margin:1rem 0 0;">
+        Already registered? <a href="{{ url_for('auth.employer_login') }}"><strong>Employer Login</strong></a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

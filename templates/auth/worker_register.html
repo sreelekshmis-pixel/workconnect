@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Worker Registration – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:760px;">
+    <div class="card" style="border-top:4px solid var(--primary);">
+      <span class="badge badge-blue">Worker Portal</span>
+      <h1 style="margin:0.5rem 0 0.25rem; font-size:1.75rem;">Worker Registration</h1>
+      <p style="color:var(--text-muted); margin-top:0;">Create your digital work profile to find nearby jobs matching your skills.</p>
+
+      <form method="post">
+        <input type="hidden" name="latitude" id="user_lat" value="{{ form_data.get('latitude', '') }}" />
+        <input type="hidden" name="longitude" id="user_lng" value="{{ form_data.get('longitude', '') }}" />
+
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="name" class="form-control" required placeholder="e.g. Ramesh Kumar" value="{{ form_data.get('name', '') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">10-Digit Phone Number *</label>
+            <input type="tel" name="phone" class="form-control" required placeholder="e.g. 9876543210" value="{{ form_data.get('phone', '') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email (Optional)</label>
+            <input type="email" name="email" class="form-control" placeholder="name@example.com" value="{{ form_data.get('email', '') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quick Area Select (Auto-fills City &amp; PIN)</label>
+            <select id="localityPreset" class="form-select">
+              <option value="">Choose locality or type manually below...</option>
+              {% for loc in localities %}
+                <option value="{{ loc.locality }}" data-city="{{ loc.city }}" data-pincode="{{ loc.pincode }}">
+                  {{ loc.locality }} ({{ loc.city }} - {{ loc.pincode }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Locality / Area *</label>
+            <input type="text" name="locality" class="form-control" required placeholder="e.g. Dasarahalli" value="{{ form_data.get('locality', '') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">City *</label>
+            <input type="text" name="city" class="form-control" required value="{{ form_data.get('city', 'Bengaluru') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">PIN Code</label>
+            <input type="text" name="pincode" class="form-control" placeholder="e.g. 560057" value="{{ form_data.get('pincode', '') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">GPS Location (Optional)</label>
+            <button type="button" id="useGpsBtn" class="btn btn-outline" style="width:100%;">📍 Detect My GPS Location</button>
+            <small id="gpsStatus" style="color:var(--text-muted);"></small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Select Your Skills *</label>
+          <div class="skill-checkboxes">
+            {% for skill in skills_list %}
+              <label class="skill-check-item">
+                <input type="checkbox" name="skills" value="{{ skill }}" {% if skill in selected_skills %}checked{% endif %} />
+                <span>{{ skill_label(skill) }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="grid grid-3">
+          <div class="form-group">
+            <label class="form-label">Experience (Years)</label>
+            <input type="number" name="experience_years" class="form-control" min="0" max="60" value="{{ form_data.get('experience_years', '2') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Expected Daily Wage (₹)</label>
+            <input type="number" name="daily_wage_expectation" class="form-control" min="100" max="10000" value="{{ form_data.get('daily_wage_expectation', '800') }}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Availability</label>
+            <select name="availability" class="form-select">
+              {% for opt in availability_options %}
+                <option value="{{ opt }}" {% if form_data.get('availability') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label">Password (min 6 chars) *</label>
+            <input type="password" name="password" class="form-control" required minlength="6" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password *</label>
+            <input type="password" name="confirm_password" class="form-control" required minlength="6" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">{{ t('btn_register') }}</button>
+      </form>
+
+      <p style="text-align:center; margin:1rem 0 0;">
+        Already registered? <a href="{{ url_for('auth.worker_login') }}"><strong>Worker Login</strong></a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

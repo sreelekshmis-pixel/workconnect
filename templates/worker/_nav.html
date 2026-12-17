@@ -1,0 +1,24 @@
+<div class="portal-header">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <h1>Worker Portal – {{ current_user.name }}</h1>
+      <p>Skills: {{ current_user.skills }} · Location: {{ current_user.location }} · Availability: <strong>{{ current_user.availability }}</strong></p>
+    </div>
+    <a href="{{ url_for('worker.digital_profile') }}" class="btn btn-outline" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.35);">
+      🪪 My Digital Work Card
+    </a>
+  </div>
+</div>
+<div class="portal-nav">
+  <div class="container portal-tabs">
+    <a href="{{ url_for('worker.dashboard') }}" class="{% if request.endpoint == 'worker.dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{{ url_for('worker.jobs') }}" class="{% if request.endpoint == 'worker.jobs' %}active{% endif %}">Smart Job Matches</a>
+    <a href="{{ url_for('worker.applications') }}" class="{% if request.endpoint == 'worker.applications' %}active{% endif %}">Applications &amp; History</a>
+    <a href="{{ url_for('worker.attendance_wages') }}" class="{% if request.endpoint == 'worker.attendance_wages' %}active{% endif %}">Attendance &amp; Wages</a>
+    <a href="{{ url_for('worker.favourites') }}" class="{% if request.endpoint == 'worker.favourites' %}active{% endif %}">Saved Jobs</a>
+    <a href="{{ url_for('worker.notifications') }}" class="{% if request.endpoint == 'worker.notifications' %}active{% endif %}">
+      Notifications {% if unread_notifications > 0 %}<span class="badge badge-amber">{{ unread_notifications }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('worker.profile') }}" class="{% if request.endpoint == 'worker.profile' %}active{% endif %}">Edit Profile</a>
+  </div>
+</div>

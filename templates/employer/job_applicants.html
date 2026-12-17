@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Applicants for {{ job.title }} – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "employer/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <p><a href="{{ url_for('employer.dashboard') }}">← Back to Employer Dashboard</a></p>
+    <h2>Applicants for "{{ job.title }}"</h2>
+    <p style="color:var(--text-muted);">{{ job.location }} · ₹{{ job.daily_wage }}/day · Status: <strong>{{ job.status|title }}</strong></p>
+
+    <div class="disclaimer-box">{{ t('match_disclaimer') }}</div>
+
+    <div class="grid">
+      {% for app in applicants %}
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+            <div>
+              <h3 style="margin:0 0 0.25rem;">
+                <a href="{{ url_for('employer.worker_profile', worker_id=app.worker_id) }}">{{ app.name }}</a>
+                <span class="match-badge match-{{ app.match.badge_class }}">{{ app.match.score }}% Match</span>
+              </h3>
+              <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">
+                🛠 {{ app.skills }} · 📍 {{ app.location }}
+                {% if app.match.distance_km is not none %}(~{{ app.match.distance_km }} km away){% endif %}
+                · Exp: {{ app.experience_years }} yrs · Expected: ₹{{ app.daily_wage_expectation }}/day · Avail: {{ app.availability }}
+              </p>
+              {% if app.avg_rating %}
+                <p style="margin:0.3rem 0 0; color:#b45309; font-weight:700;">★ {{ "%.1f"|format(app.avg_rating) }} / 5</p>
+              {% endif %}
+              {% if app.cover_note %}
+                <p style="margin:0.5rem 0 0; font-style:italic;">"{{ app.cover_note }}"</p>
+              {% endif %}
+              <p style="margin:0.45rem 0 0;">📞 Phone: <strong>{{ app.phone }}</strong></p>
+            </div>
+
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.55rem;">
+              <span class="badge {% if app.status == 'Accepted' %}badge-green{% elif app.status == 'Rejected' %}badge-red{% else %}badge-amber{% endif %}">
+                {{ app.status }}
+              </span>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <a href="{{ url_for('employer.worker_profile', worker_id=app.worker_id) }}" class="btn btn-sm btn-outline">View Profile &amp; Contact</a>
+                {% if app.status != 'Accepted' %}
+                  <form method="post" action="{{ url_for('employer.decide_application', app_id=app.id) }}">
+                    <input type="hidden" name="decision" value="Accepted" />
+                    <button type="submit" class="btn btn-sm btn-accent">✓ Accept</button>
+                  </form>
+                {% endif %}
+                {% if app.status != 'Rejected' %}
+                  <form method="post" action="{{ url_for('employer.decide_application', app_id=app.id) }}">
+                    <input type="hidden" name="decision" value="Rejected" />
+                    <button type="submit" class="btn btn-sm btn-danger-outline">✕ Reject</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          {% if app.status == 'Accepted' and job.status == 'completed' %}
+            <div style="margin-top:1rem; padding-top:0.8rem; border-top:1px solid var(--border);">
+              {% if app.worker_id in reviewed_workers %}
+                <span class="badge badge-green">✓ Review submitted for this worker</span>
+              {% else %}
+                <form method="post" action="{{ url_for('employer.review_worker') }}" style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;">
+                  <input type="hidden" name="job_id" value="{{ job.id }}" />
+                  <input type="hidden" name="worker_id" value="{{ app.worker_id }}" />
+                  <strong>Review Worker:</strong>
+                  <select name="rating" class="form-select" style="width:auto;">
+                    <option value="5">★★★★★ (5)</option>
+                    <option value="4">★★★★☆ (4)</option>
+                    <option value="3">★★★☆☆ (3)</option>
+                    <option value="2">★★☆☆☆ (2)</option>
+                    <option value="1">★☆☆☆☆ (1)</option>
+                  </select>
+                  <input type="text" name="comment" class="form-control" style="flex:1; min-width:220px;" placeholder="Comment on punctuality and work quality..." required />
+                  <button type="submit" class="btn btn-sm btn-primary">Submit Review</button>
+                </form>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="card">No workers have applied for this job yet. You can also search and contact workers directly.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

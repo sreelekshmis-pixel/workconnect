@@ -1,0 +1,27 @@
+<div class="portal-header">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <h1>Employer Portal – {{ current_user.company_name or current_user.name }}</h1>
+      <p>
+        {{ current_user.business_type }} · {{ current_user.location }} ·
+        {% if current_user.verification_status == 'verified' %}
+          <span class="badge badge-green">✓ {{ t('verified_employer') }}</span>
+        {% elif current_user.verification_status == 'pending' %}
+          <span class="badge badge-amber">{{ t('pending_employer') }}</span>
+        {% else %}
+          <span class="badge badge-slate">{{ t('unverified_employer') }}</span>
+        {% endif %}
+      </p>
+    </div>
+    <a href="{{ url_for('employer.post_job') }}" class="btn btn-accent">+ Post New Job</a>
+  </div>
+</div>
+<div class="portal-nav">
+  <div class="container portal-tabs">
+    <a href="{{ url_for('employer.dashboard') }}" class="{% if request.endpoint == 'employer.dashboard' %}active{% endif %}">Dashboard &amp; Jobs</a>
+    <a href="{{ url_for('employer.post_job') }}" class="{% if request.endpoint == 'employer.post_job' %}active{% endif %}">Post New Job</a>
+    <a href="{{ url_for('employer.search_workers') }}" class="{% if request.endpoint in ('employer.search_workers', 'employer.worker_profile') %}active{% endif %}">Search Workers</a>
+    <a href="{{ url_for('employer.attendance_wages') }}" class="{% if request.endpoint == 'employer.attendance_wages' %}active{% endif %}">Attendance &amp; Wages</a>
+    <a href="{{ url_for('employer.profile') }}" class="{% if request.endpoint == 'employer.profile' %}active{% endif %}">Company Profile &amp; Verification</a>
+  </div>
+</div>

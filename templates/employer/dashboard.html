@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Employer Dashboard – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "employer/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    {% if employer.verification_status != 'verified' %}
+      <div class="alert alert-warning">
+        <span>
+          Your account status is currently <strong>{{ employer.verification_status|title }}</strong>.
+          Submit company/ID verification details in your profile to earn the Verified Employer badge.
+        </span>
+        <a href="{{ url_for('employer.profile') }}" class="btn btn-sm btn-outline">Manage Verification</a>
+      </div>
+    {% endif %}
+
+    <div class="grid grid-4" style="margin-bottom:1.5rem;">
+      <div class="stat-card">
+        <div class="stat-label">Active Jobs</div>
+        <div class="stat-value">{{ stats.active_jobs }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Completed Jobs</div>
+        <div class="stat-value" style="color:var(--accent);">{{ stats.completed_jobs }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Applications</div>
+        <div class="stat-value" style="color:var(--warning);">{{ stats.pending_applications }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Workers Accepted</div>
+        <div class="stat-value" style="color:var(--accent-dark);">{{ stats.accepted_workers }}</div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+      <h2 style="margin:0;">Your Job Postings</h2>
+      <a href="{{ url_for('employer.post_job') }}" class="btn btn-accent">+ Post a New Job</a>
+    </div>
+
+    <div class="grid">
+      {% for job in jobs %}
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+            <div>
+              <h3 style="margin:0 0 0.25rem;">
+                <a href="{{ url_for('public.job_detail', job_id=job.id) }}">{{ job.title }}</a>
+                {% if job.status == 'active' %}
+                  <span class="badge badge-green">Active</span>
+                {% elif job.status == 'completed' %}
+                  <span class="badge badge-blue">Completed</span>
+                {% else %}
+                  <span class="badge badge-slate">{{ job.status|title }}</span>
+                {% endif %}
+              </h3>
+              <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">
+                📍 {{ job.location }} · 🛠 {{ job.required_skills }} · ₹{{ job.daily_wage }}/day · Starts {{ job.job_date }} ({{ job.duration_days }}d)
+              </p>
+              <p style="margin:0.45rem 0 0; font-size:0.9rem;">
+                <strong>{{ job.total_apps }}</strong> total applicant(s) ·
+                <span style="color:var(--warning); font-weight:700;">{{ job.pending_apps }} pending</span> ·
+                <span style="color:var(--accent-dark); font-weight:700;">{{ job.accepted_apps }}/{{ job.workers_required }} accepted</span>
+              </p>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+              <a href="{{ url_for('employer.job_applicants', job_id=job.id) }}" class="btn btn-sm btn-primary">
+                View Applicants ({{ job.total_apps }})
+              </a>
+              <a href="{{ url_for('employer.attendance_wages', job_id=job.id) }}" class="btn btn-sm btn-outline">
+                Attendance &amp; Wages
+              </a>
+              <a href="{{ url_for('employer.edit_job', job_id=job.id) }}" class="btn btn-sm btn-outline">Edit</a>
+              {% if job.status == 'active' %}
+                <form method="post" action="{{ url_for('employer.update_job_status', job_id=job.id) }}">
+                  <input type="hidden" name="status" value="completed" />
+                  <button type="submit" class="btn btn-sm btn-accent">Mark Completed</button>
+                </form>
+              {% elif job.status == 'completed' %}
+                <form method="post" action="{{ url_for('employer.update_job_status', job_id=job.id) }}">
+                  <input type="hidden" name="status" value="active" />
+                  <button type="submit" class="btn btn-sm btn-outline">Reopen</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="card">
+          <h3>No jobs posted yet</h3>
+          <p style="color:var(--text-muted);">Post your first job to receive matched local workers.</p>
+          <a href="{{ url_for('employer.post_job') }}" class="btn btn-accent">Post a Job</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

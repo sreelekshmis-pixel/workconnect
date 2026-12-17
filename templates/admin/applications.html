@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}All Applications – Admin – {{ t('brand') }}{% endblock %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <h2>Platform Job Applications ({{ applications|length }})</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Worker</th>
+            <th>Job &amp; Employer</th>
+            <th>Wage &amp; Location</th>
+            <th>Match Score</th>
+            <th>Status</th>
+            <th>Applied At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in applications %}
+            <tr>
+              <td>#{{ a.id }}</td>
+              <td><strong>{{ a.worker_name }}</strong><br/><small>{{ a.worker_phone }}</small></td>
+              <td><strong>{{ a.job_title }}</strong><br/><small>{{ a.company_name or a.employer_name }}</small></td>
+              <td>₹{{ a.daily_wage }}/day<br/><small>{{ a.job_location }}</small></td>
+              <td><strong>{{ a.match_score }}%</strong></td>
+              <td>
+                <span class="badge {% if a.status == 'Accepted' %}badge-green{% elif a.status == 'Rejected' %}badge-red{% else %}badge-amber{% endif %}">
+                  {{ a.status }}
+                </span>
+              </td>
+              <td>{{ a.applied_at }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7">No applications yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
